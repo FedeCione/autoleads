@@ -3,12 +3,12 @@
 [![Next.js](https://img.shields.io/badge/next.js-16-000000?logo=next.js&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/typescript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/tailwind-4-06b6d4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Groq](https://img.shields.io/badge/groq-llama%203.3%2070B-f55036?logo=meta&logoColor=white)](https://groq.com)
+[![Groq](https://img.shields.io/badge/groq-gpt--oss%20120B-f55036)](https://groq.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen.svg)](./LICENSE)
 
 Public demo of an AI pipeline that classifies, scores, and drafts replies for leads coming into a fictional Buenos Aires real estate agency ("Inmobiliaria Palermo"). Leads arrive from WhatsApp, web forms, MercadoLibre, and Instagram; the AI extracts structured data (operation, property type, budget, neighborhood), assigns priority (high/medium/low), and generates a ready-to-send reply in Rioplatense Spanish.
 
-**Stack**: Next.js 16 · Groq (Llama 3.3 70B, JSON mode) · Zod v4 · Tailwind CSS v4 · Vercel Analytics
+**Stack**: Next.js 16 · Groq (GPT-OSS 120B with fallback models, JSON mode) · Zod v4 · Tailwind CSS v4 · Vercel Analytics
 
 ## Quick start
 

@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import Groq from 'groq-sdk';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { checkOrigin } from '@/lib/cors';
-import { leadRequestSchema, aiOutputSchema } from '@/lib/leadSchema';
+import { leadRequestSchema, parseAiOutput } from '@/lib/leadSchema';
 import { buildMessages } from '@/lib/leadPrompt';
+import { completeJson } from '@/lib/llm';
 
 const DEMO_REPLY = {
   operacion: 'venta',
@@ -50,54 +51,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ result: DEMO_REPLY });
   }
 
-  try {
-    const groq = new Groq({ apiKey });
-    const completion = await groq.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      temperature: 0.2,
-      max_tokens: 500,
-      response_format: { type: 'json_object' },
-      messages: buildMessages(parsed.data.lead),
-    });
-
-    const content = completion.choices[0]?.message?.content?.trim();
-    if (!content) {
-      console.error('[autoleads] Empty response from Groq');
-      return NextResponse.json(
-        { error: 'processing_failed', detail: 'empty_response' },
-        { status: 503 },
-      );
-    }
-
-    let json: unknown;
-    try {
-      json = JSON.parse(content);
-    } catch {
-      console.error('[autoleads] JSON parse failed');
-      return NextResponse.json(
-        { error: 'processing_failed', detail: 'invalid_json' },
-        { status: 503 },
-      );
-    }
-
-    const validated = aiOutputSchema.safeParse(json);
-    if (!validated.success) {
-      console.error(
-        '[autoleads] Zod validation failed:',
-        JSON.stringify(validated.error.issues),
-      );
-      return NextResponse.json(
-        { error: 'processing_failed', detail: 'validation_failed' },
-        { status: 503 },
-      );
-    }
-
-    return NextResponse.json({ result: validated.data });
-  } catch (err) {
-    console.error('[autoleads] Groq call failed:', err);
-    return NextResponse.json(
-      { error: 'processing_failed', detail: 'groq_error' },
-      { status: 503 },
-    );
+  // The model chain is the retry strategy, so the SDK fails fast.
+  const groq = new Groq({ apiKey, maxRetries: 0, timeout: 20_000 });
+  const result = await completeJson({
+    create: (body) => groq.chat.completions.create(body),
+    messages: buildMessages(parsed.data.lead),
+    temperature: 0.2,
+    parse: parseAiOutput,
+  });
+  if (!result) {
+    return NextResponse.json({ error: 'processing_failed' }, { status: 503 });
   }
+
+  return NextResponse.json({ result });
 }

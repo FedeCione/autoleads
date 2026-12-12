@@ -5,7 +5,7 @@ AI-powered lead processing pipeline demo for a fictional Buenos Aires real estat
 ## Stack
 
 - Next.js 16 App Router + TypeScript + Tailwind v4
-- Groq SDK + Llama 3.3 70B (free tier, JSON mode)
+- Groq SDK + GPT-OSS 120B (free tier, JSON mode), with fallback models in `src/lib/llm.ts`
 - Zod v4 for request + AI output validation
 - Vercel Analytics
 - pnpm
@@ -16,6 +16,7 @@ AI-powered lead processing pipeline demo for a fictional Buenos Aires real estat
 pnpm dev      # Dev server (port 3000)
 pnpm build    # Production build
 pnpm lint     # ESLint
+pnpm test     # Vitest
 ```
 
 ## Architecture

@@ -29,3 +29,15 @@ export const aiOutputSchema = z.object({
 });
 
 export type AiOutput = z.infer<typeof aiOutputSchema>;
+
+/** Validates the model's JSON output. Returns `null` when it is unusable. */
+export function parseAiOutput(raw: string): AiOutput | null {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  const parsed = aiOutputSchema.safeParse(json);
+  return parsed.success ? parsed.data : null;
+}

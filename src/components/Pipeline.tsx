@@ -24,7 +24,7 @@ function getStepDetail(
     return `Recibiendo: ${currentLeadName}`;
   }
   if (stepIndex === 1 && processing.currentStep === 1) {
-    return 'Analizando con Llama 3.3 70B...';
+    return 'Analizando con IA...';
   }
   if (stepIndex === 2 && processing.currentStep === 2) {
     return 'Asignando prioridad y puntaje...';
