@@ -1,88 +1,72 @@
-'use client';
+import { fill, type Dictionary } from '@/i18n/dictionaries';
+import type { PipelineStatus } from '@/types/lead';
 
-import { pipelineSteps } from '@/data/pipelineSteps';
-import { PipelineStep } from '@/components/PipelineStep';
-import type { PipelineStatus, ProcessingState } from '@/types/lead';
+const card: Record<PipelineStatus, string> = {
+  pending: 'border-border bg-surface',
+  active:
+    'border-accent/40 bg-gradient-to-r from-accent/[0.08] to-accent/[0.03] animate-glow',
+  completed:
+    'border-success/30 bg-gradient-to-r from-success/[0.06] to-transparent',
+  error: 'border-danger/30 bg-danger/[0.06]',
+};
 
-function getStepStatus(
-  stepIndex: number,
-  processing: ProcessingState | null,
-): PipelineStatus {
-  if (!processing || !processing.active) return 'pending';
-  if (stepIndex < processing.currentStep) return 'completed';
-  if (stepIndex === processing.currentStep) return 'active';
-  return 'pending';
+const dot: Record<PipelineStatus, string> = {
+  pending: 'border-muted/60 bg-transparent',
+  active: 'border-accent bg-accent shadow-[0_0_8px_var(--accent-glow)]',
+  completed: 'border-success bg-success',
+  error: 'border-danger bg-danger',
+};
+
+function statusOf(index: number, step: number | null): PipelineStatus {
+  if (step === null) return 'pending';
+  if (index < step) return 'completed';
+  return index === step ? 'active' : 'pending';
 }
 
-function getStepDetail(
-  stepIndex: number,
-  processing: ProcessingState | null,
-  currentLeadName?: string,
-): string | undefined {
-  if (!processing || !processing.active) return undefined;
-  if (stepIndex === 0 && processing.currentStep === 0 && currentLeadName) {
-    return `Recibiendo: ${currentLeadName}`;
-  }
-  if (stepIndex === 1 && processing.currentStep === 1) {
-    return 'Analizando con IA...';
-  }
-  if (stepIndex === 2 && processing.currentStep === 2) {
-    return 'Asignando prioridad y puntaje...';
-  }
-  if (stepIndex === 3 && processing.currentStep === 3) {
-    return 'Generando borrador de respuesta...';
-  }
-  return undefined;
-}
-
+/** The four things that happen to an inquiry, lit up while one is processed. */
 export function Pipeline({
-  processing,
-  currentLeadName,
+  t,
+  step,
+  working,
 }: {
-  processing: ProcessingState | null;
-  currentLeadName?: string;
+  t: Dictionary;
+  step: number | null;
+  working: string | null;
 }) {
-  const progress =
-    processing && processing.active && processing.total > 0
-      ? Math.round((processing.currentIndex / processing.total) * 100)
-      : 0;
-
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-border px-4 py-3">
+    <div className="border-b border-border px-4 py-3 sm:px-6">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-          Procesamiento IA
+          {t.pipeline.title}
         </h2>
+        <p aria-live="polite" className="truncate font-mono text-[11px] text-info">
+          {working ? fill(t.pipeline.working, { name: working }) : ''}
+        </p>
       </div>
-
-      <div className="flex flex-1 flex-col justify-center px-5 py-4">
-        {pipelineSteps.map((step, i) => (
-          <PipelineStep
-            key={step.label}
-            step={step}
-            status={getStepStatus(i, processing)}
-            detail={getStepDetail(i, processing, currentLeadName)}
-            isLast={i === pipelineSteps.length - 1}
-          />
-        ))}
-      </div>
-
-      {processing?.active && (
-        <div className="border-t border-border px-5 py-3">
-          <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-muted">
-            <span>
-              Procesando {processing.currentIndex + 1} de {processing.total}
-            </span>
-            <span>{progress}%</span>
-          </div>
-          <div className="h-1 w-full overflow-hidden rounded-full bg-border">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-accent to-info transition-all duration-700 ease-out"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-      )}
+      <ol className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
+        {t.pipeline.steps.map((item, i) => {
+          const status = statusOf(i, step);
+          return (
+            <li
+              key={item.label}
+              aria-current={status === 'active' ? 'step' : undefined}
+              className={`rounded-lg border px-2.5 py-2 transition-all duration-500 ${card[status]}`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full border transition-all duration-500 ${dot[status]}`}
+                />
+                <span className="text-xs font-medium text-foreground">
+                  {item.label}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-muted">
+                {item.description}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

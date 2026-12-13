@@ -41,11 +41,27 @@ describe('parseAiOutput', () => {
     expect(parseAiOutput(makeOutput({ score: 69.6 }))?.score).toBe(70);
   });
 
+  it('leaves a field empty when the model says it was not given', () => {
+    const parsed = parseAiOutput(
+      makeOutput({ zona: 'no especificado', presupuesto: 'Not specified', ambientes: 'N/A' }),
+    );
+    expect(parsed).toMatchObject({ zona: '', presupuesto: '', ambientes: '' });
+  });
+
   it.each([
     ['invalid JSON', 'no es json'],
     ['a missing field', makeOutput({ zona: undefined })],
     ['a score out of range', makeOutput({ score: 140 })],
   ])('rejects %s', (_name, raw) => {
     expect(parseAiOutput(raw)).toBeNull();
+  });
+
+  // Models fill details they don't know with "X", so the next model tries.
+  it.each([
+    'El local tiene X metros cuadrados.',
+    'Hola [nombre], gracias por escribir.',
+    'Hi {name}, thanks for reaching out.',
+  ])('rejects a reply with a placeholder: %j', (reply) => {
+    expect(parseAiOutput(makeOutput({ respuesta_sugerida: reply }))).toBeNull();
   });
 });

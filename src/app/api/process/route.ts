@@ -2,22 +2,22 @@ import { NextResponse } from 'next/server';
 import Groq from 'groq-sdk';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { checkOrigin } from '@/lib/cors';
-import { leadRequestSchema, parseAiOutput } from '@/lib/leadSchema';
+import { leadRequestSchema, parseAiOutput, type AiOutput } from '@/lib/leadSchema';
 import { buildMessages } from '@/lib/leadPrompt';
 import { completeJson } from '@/lib/llm';
 
-const DEMO_REPLY = {
+const DEMO_REPLY: AiOutput = {
   operacion: 'venta',
   tipo_propiedad: 'departamento',
   presupuesto: 'USD 100.000 - 130.000',
   zona: 'Palermo',
-  ambientes: '2 ambientes',
-  intencion: 'Busca depto para comprar en Palermo (modo demo)',
-  prioridad: 'alta' as const,
+  ambientes: '2',
+  intencion: 'Demo mode: set GROQ_API_KEY to get real results',
+  prioridad: 'alta',
   score: 85,
-  razon_score: 'Demo mode — configura GROQ_API_KEY para resultados reales',
+  razon_score: 'Demo mode: set GROQ_API_KEY to get real results',
   respuesta_sugerida:
-    '[DEMO MODE] Configura GROQ_API_KEY en las variables de entorno para activar el procesamiento real con IA.',
+    '[DEMO MODE] Set GROQ_API_KEY in the environment to turn on the AI.',
 };
 
 export async function POST(request: Request) {
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   const groq = new Groq({ apiKey, maxRetries: 0, timeout: 20_000 });
   const result = await completeJson({
     create: (body) => groq.chat.completions.create(body),
-    messages: buildMessages(parsed.data.lead),
+    messages: buildMessages(parsed.data.lead, parsed.data.lang),
     temperature: 0.2,
     parse: parseAiOutput,
   });

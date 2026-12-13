@@ -1,11 +1,9 @@
+// Priority reads hot to cold: red, amber, sky blue.
 const variants = {
   alta: 'bg-danger/10 text-danger before:bg-danger',
   media: 'bg-warning/10 text-warning before:bg-warning',
-  baja: 'bg-success/10 text-success before:bg-success',
-  processing: 'bg-info/10 text-info before:bg-info animate-pulse-step',
-  done: 'bg-success/10 text-success before:bg-success',
-  error: 'bg-danger/10 text-danger before:bg-danger',
-  neutral: 'bg-surface-elevated text-muted before:bg-muted',
+  baja: 'bg-info/10 text-info before:bg-info',
+  neutral: 'bg-surface-elevated text-foreground/70 before:bg-muted',
 } as const;
 
 type BadgeVariant = keyof typeof variants;

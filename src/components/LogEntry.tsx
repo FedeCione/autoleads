@@ -7,28 +7,22 @@ const typeColors: Record<LogEntryType['type'], string> = {
   processing: 'text-info',
 };
 
-const typePrefix: Record<LogEntryType['type'], string> = {
-  info: '',
-  success: '',
-  error: '',
-  processing: '',
-};
-
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString('es-AR', {
+export function LogEntryRow({
+  entry,
+  locale,
+}: {
+  entry: LogEntryType;
+  locale: string;
+}) {
+  const time = entry.timestamp.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
   });
-}
-
-export function LogEntryRow({ entry }: { entry: LogEntryType }) {
   return (
     <div className={`font-mono text-[11px] leading-5 ${typeColors[entry.type]}`}>
-      <span className="text-muted/50">{formatTime(entry.timestamp)}</span>{' '}
-      {typePrefix[entry.type]}
-      {entry.message}
+      <span className="text-muted">{time}</span> {entry.message}
     </div>
   );
 }

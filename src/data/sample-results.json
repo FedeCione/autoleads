@@ -1,0 +1,138 @@
+{
+  "es": {
+    "sample-1": {
+      "operacion": "venta",
+      "tipo_propiedad": "departamento",
+      "presupuesto": "USD 100.000 a 130.000",
+      "zona": "Palermo o Belgrano",
+      "ambientes": "2",
+      "intencion": "Quiere comprar un departamento de 2 ambientes en Palermo o Belgrano.",
+      "score": 100,
+      "razon_score": "El mensaje indica operación, tipo, zona, presupuesto, ambientes y urgencia, cubriendo todos los criterios.",
+      "respuesta_sugerida": "¡Hola Juan! Gracias por contactarnos. Vamos a buscar departamentos que cumplan con tus requisitos y te los enviaremos a la brevedad. ¿Podrías confirmarme el mejor horario y medio para enviarte la información?"
+    },
+    "sample-2": {
+      "operacion": "alquiler",
+      "tipo_propiedad": "departamento",
+      "presupuesto": "$450.000 por mes",
+      "zona": "Belgrano",
+      "ambientes": "3",
+      "intencion": "Quiere alquilar un departamento de 3 ambientes en Belgrano.",
+      "score": 85,
+      "razon_score": "El mensaje brinda operación, tipo, zona, presupuesto y ambientes, pero no indica urgencia ni solicita visita.",
+      "respuesta_sugerida": "Hola María, gracias por contactarnos. Vamos a buscar departamentos de 3 ambientes en Belgrano que estén cerca de escuelas y se ajusten a tu presupuesto de $450.000 por mes. ¿Te parece bien si te envío algunas opciones y coordinamos una visita la próxima semana?"
+    },
+    "sample-3": {
+      "operacion": "tasacion",
+      "tipo_propiedad": "casa",
+      "presupuesto": "",
+      "zona": "Martínez",
+      "ambientes": "4",
+      "intencion": "Quiere vender su casa y obtener una tasación",
+      "score": 65,
+      "razon_score": "La consulta indica operación, tipo de propiedad, zona y ambientes, pero no menciona presupuesto ni urgencia",
+      "respuesta_sugerida": "Hola Carlos, gracias por contactarnos. Podemos realizar la tasación de tu casa en Martínez con gusto. Necesitaríamos algunos datos y documentos del inmueble para avanzar; ¿podés enviarnos fotos y la escritura? También podemos coordinar una visita para inspeccionar la propiedad, ¿qué día te viene bien?"
+    },
+    "sample-4": {
+      "operacion": "",
+      "tipo_propiedad": "local",
+      "presupuesto": "",
+      "zona": "Caballito",
+      "ambientes": "",
+      "intencion": "Quiere consultar por la habilitación comercial y el tamaño de un local publicado en Caballito.",
+      "score": 55,
+      "razon_score": "La consulta es específica sobre un listado existente y menciona el tipo de propiedad y la zona, pero no indica la operación ni el presupuesto.",
+      "respuesta_sugerida": "Hola Ana, gracias por tu interés en el local de Caballito. Te voy a revisar la información sobre la habilitación y los metros cuadrados para enviarte los detalles exactos. ¿Te parece bien si te escribo con esa información?"
+    },
+    "sample-5": {
+      "operacion": "",
+      "tipo_propiedad": "departamento",
+      "presupuesto": "",
+      "zona": "",
+      "ambientes": "",
+      "intencion": "Quiere información sobre departamentos",
+      "score": 15,
+      "razon_score": "La consulta indica tipo de propiedad pero falta operación, zona, presupuesto, ambientes y urgencia.",
+      "respuesta_sugerida": "Hola Roberto, gracias por contactarnos. Para poder ayudarte mejor, ¿nos podrías indicar en qué zona de la ciudad te interesan los departamentos y cuál es tu presupuesto aproximado? También nos sería útil saber cuántos ambientes necesitás. Con esos datos te enviaremos opciones que se ajusten a tus necesidades. ¿Te parece bien?"
+    },
+    "sample-6": {
+      "operacion": "",
+      "tipo_propiedad": "",
+      "presupuesto": "",
+      "zona": "",
+      "ambientes": "",
+      "intencion": "Quiere mudarse el sábado.",
+      "score": 5,
+      "razon_score": "La consulta solo menciona mudanza y no brinda datos de operación, tipo de propiedad, zona, presupuesto ni ambientes.",
+      "respuesta_sugerida": "Hola Lucía, gracias por contactarnos. En Inmobiliaria Palermo nos dedicamos a la compra, venta y alquiler de inmuebles, pero no ofrecemos servicios de mudanza. Si necesitás ayuda para encontrar un departamento o casa para tu mudanza, podés indicarnos tu presupuesto y zona y te asistimos. ¿Te gustaría que busquemos opciones para vos?"
+    }
+  },
+  "en": {
+    "sample-1": {
+      "operacion": "alquiler",
+      "tipo_propiedad": "departamento",
+      "presupuesto": "USD 1,200 per month",
+      "zona": "Palermo, Recoleta",
+      "ambientes": "2",
+      "intencion": "Wants to rent a furnished 2-room apartment",
+      "score": 100,
+      "razon_score": "All key elements are provided: operation, property type, area, budget, rooms, and urgency.",
+      "respuesta_sugerida": "Hello Emily, thank you for reaching out. We’ll look for furnished 2‑room apartments in Palermo or Recoleta within your budget and get back to you with the details. Could you please confirm any preferred move‑in date and any specific amenities you need?"
+    },
+    "sample-2": {
+      "operacion": "venta",
+      "tipo_propiedad": "departamento",
+      "presupuesto": "USD 180,000",
+      "zona": "Belgrano",
+      "ambientes": "3",
+      "intencion": "Wants to buy a 3-room apartment in Belgrano",
+      "score": 85,
+      "razon_score": "Provides operation, property type, area, budget and rooms but no urgency or specific listing request",
+      "respuesta_sugerida": "Hello David, thank you for reaching out to Inmobiliaria Palermo. We’ll look for apartments in Belgrano that match your budget and are close to schools for your family. I’ll gather the relevant options and send you the details shortly. Could you let us know your preferred move‑in timeline?"
+    },
+    "sample-3": {
+      "operacion": "tasacion",
+      "tipo_propiedad": "casa",
+      "presupuesto": "",
+      "zona": "Martínez",
+      "ambientes": "4",
+      "intencion": "Wants to get a valuation for her house",
+      "score": 65,
+      "razon_score": "Provides operation, property type, area and rooms but no budget or urgency, so moderate score",
+      "respuesta_sugerida": "Hello Laura, thank you for reaching out. We’d be happy to provide a professional valuation for your house in Martínez. Please send us any additional details or documents you have, and we’ll schedule a visit at your convenience. When would be a good time for us to come by?"
+    },
+    "sample-4": {
+      "operacion": "",
+      "tipo_propiedad": "local",
+      "presupuesto": "",
+      "zona": "Caballito",
+      "ambientes": "",
+      "intencion": "Wants to know if the shop is cleared for retail and its size",
+      "score": 50,
+      "razon_score": "Provides property type, area and a specific listing question, but lacks operation, budget, rooms and urgency",
+      "respuesta_sugerida": "Hello Tom, thank you for your interest in the shop in Caballito. I will verify whether it is cleared for retail use and confirm its exact square meters. I’ll get back to you shortly with the details. Would you like to schedule a visit once we have the information?"
+    },
+    "sample-5": {
+      "operacion": "",
+      "tipo_propiedad": "",
+      "presupuesto": "",
+      "zona": "",
+      "ambientes": "",
+      "intencion": "Wants info on apartments",
+      "score": 20,
+      "razon_score": "The inquiry asks for info, giving a question about a listing but lacks operation, type, area, budget, and rooms details.",
+      "respuesta_sugerida": "Hi Mike, thank you for reaching out! We’d be happy to provide you with information on available apartments. Could you let us know which neighborhoods or price range you’re interested in? This will help us send you the most relevant options."
+    },
+    "sample-6": {
+      "operacion": "",
+      "tipo_propiedad": "",
+      "presupuesto": "",
+      "zona": "",
+      "ambientes": "",
+      "intencion": "Wants to know if the agency provides moving services",
+      "score": 5,
+      "razon_score": "The inquiry only asks about moving services and provides no real estate details, so it scores low",
+      "respuesta_sugerida": "Hello Anna, thank you for contacting Inmobiliaria Palermo. We specialize in real estate services and do not offer moving services. Would you like us to recommend a trusted moving company in Buenos Aires?"
+    }
+  }
+}

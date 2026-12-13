@@ -1,8 +1,13 @@
-export type LeadSource =
-  | 'WhatsApp'
-  | 'Formulario web'
-  | 'MercadoLibre'
-  | 'Instagram';
+import type { Priority } from '@/lib/priority';
+
+export const LEAD_SOURCES = [
+  'WhatsApp',
+  'Formulario web',
+  'MercadoLibre',
+  'Instagram',
+] as const;
+
+export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 export interface Lead {
   id: string;
@@ -18,10 +23,12 @@ export interface ProcessedLead extends Lead {
   zona: string;
   ambientes: string;
   intencion: string;
-  prioridad: 'alta' | 'media' | 'baja';
+  prioridad: Priority;
   score: number;
   razon_score: string;
   respuesta_sugerida: string;
+  /** Written by the visitor, not one of the processed examples. */
+  fromVisitor?: boolean;
 }
 
 export interface LogEntry {
@@ -32,16 +39,3 @@ export interface LogEntry {
 }
 
 export type PipelineStatus = 'pending' | 'active' | 'completed' | 'error';
-
-export interface PipelineStepDef {
-  label: string;
-  description: string;
-  icon: string;
-}
-
-export interface ProcessingState {
-  active: boolean;
-  currentIndex: number;
-  currentStep: number;
-  total: number;
-}
