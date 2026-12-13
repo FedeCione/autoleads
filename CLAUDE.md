@@ -1,14 +1,15 @@
 # AutoLeads
 
-AI-powered lead processing pipeline demo for a fictional Buenos Aires real estate agency ("Inmobiliaria Palermo"). Proves Package 2 ("Automatizacion de procesos con IA") of the freelance funnel at fedecione.dev.
+Demo of an AI pipeline for the inquiries reaching a fictional Buenos Aires real estate agency ("Inmobiliaria Palermo"): it reads each inquiry, scores it and drafts the reply. Proves Package 2 ("Automatización de procesos con IA") of the freelance offer at fedecione.dev. Live at autoleads-six.vercel.app; Vercel deploys on every push to master.
+
+It does not connect to WhatsApp, web forms, MercadoLibre or Instagram, and it writes to no CRM: the channel is only a label. Don't describe it as doing more.
 
 ## Stack
 
 - Next.js 16 App Router + TypeScript + Tailwind v4
 - Groq SDK + GPT-OSS 120B (free tier, JSON mode), with fallback models in `src/lib/llm.ts`
-- Zod v4 for request + AI output validation
-- Vercel Analytics
-- pnpm
+- Zod v4 for the request and the AI output
+- Vitest, Vercel Analytics, pnpm
 
 ## Commands
 
@@ -17,55 +18,30 @@ pnpm dev      # Dev server (port 3000)
 pnpm build    # Production build
 pnpm lint     # ESLint
 pnpm test     # Vitest
+node scripts/build-samples.mjs [base] [es | en:sample-2 ...]   # re-run the samples (dev server up, with GROQ_API_KEY)
 ```
 
 ## Architecture
 
-Single-page dashboard. No database, no auth, no persistence.
+One page per language, no database, no auth.
 
-```
-src/
-  app/
-    page.tsx                    # Renders <Dashboard />
-    api/process/route.ts        # POST — validates lead, calls Groq, returns structured JSON
-  components/
-    Dashboard.tsx               # Orchestrator — owns all state (leads, results, logs, processing)
-    LeadInput.tsx               # Left panel: form + sample loader + lead queue
-    Pipeline.tsx                # Center: 4-step animated stepper (visual pipeline)
-    ResultsTable.tsx            # Right: processed leads with expandable rows
-    ActivityLog.tsx             # Bottom: terminal-style log
-    DraftResponseModal.tsx      # Modal with full AI response + metadata
-  data/
-    sampleLeads.ts              # 6 pre-built leads (high/medium/low/off-topic)
-    pipelineSteps.ts            # Step definitions
-  lib/
-    leadPrompt.ts               # System prompt for lead classification
-    leadSchema.ts               # Zod schemas (request + AI output)
-    rateLimit.ts                # In-memory rate limiter (15/h/IP)
-    cors.ts                     # Origin/host check
-  types/
-    lead.ts                     # Shared TypeScript types
-```
+- `src/proxy.ts` sends paths without a language to `/es` or `/en` (Spanish unless the browser ranks English higher). `src/app/[lang]/layout.tsx` is the root layout; both pages are static.
+- `Dashboard` (client) owns the state: the visitor's results, the step being shown, the log. `InquiryForm` posts one inquiry to `/api/process`; `Inbox` lists the visitor's results first, then the samples by score.
+- `/api/process`: origin check, rate limit (15/h/IP, in memory), Zod, then `completeJson` tries each model in `MODEL_CHAIN` until one returns output that `parseAiOutput` accepts.
+- All page text lives in `src/i18n/dictionaries.ts` (ES/EN, same keys; a test checks it).
 
 ## Key patterns
 
-- **Single API call per lead, simulated multi-step pipeline**: Only step 2 (extraction) calls Groq. Steps 1/3/4 are visual delays (~400-600ms).
-- **JSON mode**: `response_format: { type: 'json_object' }` + Zod validation of AI output.
-- **Rate limiting**: In-memory, 15 requests/IP/hour.
-- **Pre-loaded sample data**: 6 leads loaded on mount via useEffect.
-
-## Retargeting
-
-To adapt for a different business:
-1. Edit `src/data/sampleLeads.ts` with domain-specific leads
-2. Rewrite the system prompt in `src/lib/leadPrompt.ts`
-3. Update Zod schemas in `src/lib/leadSchema.ts` to match new AI output fields
-4. Update types in `src/types/lead.ts`
+- **The score sets the priority, in code** (`src/lib/priority.ts`: 70+ alta, 40-69 media, under 40 baja). The model doesn't send a priority; it used to contradict the score.
+- **The code names the reply language** (`src/lib/detectLang.ts`). Asked to "reply in the client's language", the model answered English inquiries in Spanish. Spanish replies use "vos".
+- **Replies with placeholders are rejected** ("X", "[nombre]", "{name}"), so the next model tries.
+- **Sample results are real model output**, stored in `src/data/sample-results.json` by `scripts/build-samples.mjs`. `sampleResults.test.ts` checks them (one per sample, all three priorities, reply language, "vos", no placeholders). Re-run the script after changing the prompt or the samples; restart the dev server first, since the rate limit allows 15 requests an hour.
+- **Single API call per inquiry, simulated steps**: only the reading step calls Groq; the other steps are short delays so the visitor sees the pipeline.
 
 ## Environment
 
 ```
-GROQ_API_KEY=gsk_...   # Required. Get free key at console.groq.com
+GROQ_API_KEY=gsk_...   # Required for real answers. Free key at console.groq.com
 ```
 
-Without GROQ_API_KEY, the API returns a static demo response.
+Without it, the API returns a static `[DEMO MODE]` answer.
