@@ -17,8 +17,28 @@ const makeOutput = (over: Record<string, unknown> = {}) =>
   });
 
 describe('parseAiOutput', () => {
-  it('normalizes priority casing and numeric scores', () => {
-    expect(parseAiOutput(makeOutput())).toMatchObject({ prioridad: 'alta', score: 90 });
+  it('turns a numeric string score into a number', () => {
+    expect(parseAiOutput(makeOutput())).toMatchObject({ score: 90 });
+  });
+
+  // The model used to send "media" with 5 points and also with 80.
+  it.each([
+    [5, 'baja'],
+    [55, 'media'],
+    [80, 'alta'],
+  ])('takes the priority from the score (%i points)', (score, priority) => {
+    const parsed = parseAiOutput(makeOutput({ prioridad: 'media', score }));
+    expect(parsed?.prioridad).toBe(priority);
+  });
+
+  it('works when the model sends no priority at all', () => {
+    expect(parseAiOutput(makeOutput({ prioridad: undefined, score: 75 }))).toMatchObject({
+      prioridad: 'alta',
+    });
+  });
+
+  it('rounds the score', () => {
+    expect(parseAiOutput(makeOutput({ score: 69.6 }))?.score).toBe(70);
   });
 
   it.each([

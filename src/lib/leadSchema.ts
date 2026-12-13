@@ -1,4 +1,5 @@
 import { z } from 'zod/v4';
+import { priorityFromScore, type Priority } from '@/lib/priority';
 
 export const leadRequestSchema = z.object({
   lead: z.object({
@@ -20,15 +21,16 @@ export const aiOutputSchema = z.object({
   zona: z.string(),
   ambientes: z.string(),
   intencion: z.string(),
-  prioridad: z
-    .string()
-    .transform((v) => v.toLowerCase() as 'alta' | 'media' | 'baja'),
-  score: z.coerce.number().min(0).max(100),
+  score: z.coerce
+    .number()
+    .min(0)
+    .max(100)
+    .transform((v) => Math.round(v)),
   razon_score: z.string(),
   respuesta_sugerida: z.string(),
 });
 
-export type AiOutput = z.infer<typeof aiOutputSchema>;
+export type AiOutput = z.infer<typeof aiOutputSchema> & { prioridad: Priority };
 
 /** Validates the model's JSON output. Returns `null` when it is unusable. */
 export function parseAiOutput(raw: string): AiOutput | null {
@@ -39,5 +41,7 @@ export function parseAiOutput(raw: string): AiOutput | null {
     return null;
   }
   const parsed = aiOutputSchema.safeParse(json);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+  // The model's own priority used to contradict its score, so the score decides.
+  return { ...parsed.data, prioridad: priorityFromScore(parsed.data.score) };
 }
