@@ -4,13 +4,6 @@ Demo of an AI pipeline for the inquiries reaching a fictional Buenos Aires real 
 
 It does not connect to WhatsApp, web forms, MercadoLibre or Instagram, and it writes to no CRM: the channel is only a label. Don't describe it as doing more.
 
-## Stack
-
-- Next.js 16 App Router + TypeScript + Tailwind v4
-- Groq SDK + GPT-OSS 120B (free tier, JSON mode), with fallback models in `src/lib/llm.ts`
-- Zod v4 for the request and the AI output
-- Vitest, Vercel Analytics, pnpm
-
 ## Commands
 
 ```bash
@@ -21,16 +14,12 @@ pnpm test     # Vitest
 node scripts/build-samples.mjs [base] [es | en:sample-2 ...]   # re-run the samples (dev server up, with GROQ_API_KEY)
 ```
 
-## Architecture
-
-One page per language, no database, no auth.
-
-- `src/proxy.ts` sends paths without a language to `/es` or `/en` (Spanish unless the browser ranks English higher). `src/app/[lang]/layout.tsx` is the root layout; both pages are static.
-- `Dashboard` (client) owns the state: the visitor's results, the step being shown, the log. `InquiryForm` posts one inquiry to `/api/process`; `Inbox` lists the visitor's results first, then the samples by score.
-- `/api/process`: origin check, rate limit (15/h/IP, in memory), Zod, then `completeJson` tries each model in `MODEL_CHAIN` until one returns output that `parseAiOutput` accepts.
-- All page text lives in `src/i18n/dictionaries.ts` (ES/EN, same keys; a test checks it).
+To check a change end to end, locally and on its preview, use the `verify` skill (`.claude/skills/verify/SKILL.md`). CI runs lint, test and build (which type-checks) on every PR.
 
 ## Key patterns
+
+- **Groq's free tier, with a fallback chain:** `completeJson` tries each model in `MODEL_CHAIN` until one returns output that `parseAiOutput` accepts, so one retired or rate-limited model can't take the demo down. `/api/process` allows 15 requests an hour per IP, kept in memory.
+- **All page text lives in `src/i18n/dictionaries.ts`** (ES/EN, same keys; a test checks it).
 
 - **The score sets the priority, in code** (`src/lib/priority.ts`: 70+ alta, 40-69 media, under 40 baja). The model doesn't send a priority; it used to contradict the score.
 - **The code names the reply language** (`src/lib/detectLang.ts`). Asked to "reply in the client's language", the model answered English inquiries in Spanish. Spanish replies use "vos".
